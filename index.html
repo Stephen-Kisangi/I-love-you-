@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>For my beby ❤️</title>
+  <style>
+    :root{
+      --bg1:#ffdde1;
+      --bg2:#ee9ca7;
+      --card-bg:rgba(255,255,255,0.92);
+      --accent:#ff6b81;
+      --glow:#ffd59e;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    }
+    body{
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* Glowing overlay photo */
+    .overlay-photo{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%) scale(0.95);
+      max-width:min(500px,90%);
+      max-height:600px;
+      width:auto;
+      height:auto;
+      border-radius:20px;
+      box-shadow:0 0 50px 15px rgba(255,182,193,0.7);
+      opacity:0;
+      transition:opacity 2s ease, transform 8s ease;
+      z-index:3;
+      pointer-events:none;
+      object-fit:contain;
+    }
+    .overlay-photo.show{
+      opacity:0.9;
+      transform:translate(-50%,-50%) scale(1);
+    }
+
+    /* Main card */
+    .card{
+      position:relative;
+      z-index:1;
+      width:min(760px,96%);
+      background:var(--card-bg);
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.25);
+      padding:32px;
+      text-align:left;
+      backdrop-filter:blur(10px);
+    }
+
+    .card-content{
+      transition:opacity 1.5s ease;
+    }
+
+    .card-content.fade{
+      opacity:0;
+    }
+
+    h1{margin:0 0 8px;font-size:clamp(26px,4vw,40px);letter-spacing:-0.02em;color:#222}
+    p{margin:.6em 0;color:#222;line-height:1.6;font-size:clamp(15px,2.2vw,18px)}
+    .small{font-size:13px;color:#333;margin-top:12px}
+    .heart{position:absolute;right:20px;top:20px;width:64px;height:64px}
+    .heart svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(255,107,129,0.18))}
+
+    .cta{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+    .btn{
+      background:var(--accent);
+      color:white;
+      padding:10px 14px;
+      border-radius:12px;
+      border:0;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(255,107,129,0.18);
+      transition:all .25s ease;
+    }
+    .btn:hover{transform:scale(1.04)}
+    .btn.secondary{
+      background:transparent;
+      color:var(--accent);
+      border:1px solid rgba(255,107,129,0.35);
+    }
+    .hidden{display:none;}
+    footer{margin-top:18px;font-size:13px;color:#333;text-align:center}
+
+    /* Floating hearts */
+    .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+    .hearts i{
+      position:absolute;
+      font-style:normal;
+      opacity:0;
+      transform:translateY(0);
+      animation:floatUp linear forwards;
+      color:var(--accent);
+      text-shadow:0 2px 6px rgba(0,0,0,0.25);
+    }
+    @keyframes floatUp{
+      0%{opacity:0;transform:translateY(20vh) scale(.6)}
+      10%{opacity:1}
+      90%{opacity:1}
+      100%{opacity:0;transform:translateY(-20vh) scale(1)}
+    }
+
+    /* Sparkles */
+    .sparkles{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .sparkle{
+      position:absolute;
+      width:5px;
+      height:5px;
+      background:rgba(255,255,255,0.95);
+      border-radius:50%;
+      box-shadow:0 0 10px 2px rgba(255,255,255,0.9), 0 0 18px 4px rgba(255,182,193,0.6);
+      animation:sparkleFloat linear infinite;
+      opacity:0;
+    }
+    @keyframes sparkleFloat{
+      0%{opacity:0;transform:translateY(0) scale(0)}
+      10%{opacity:0.85;transform:scale(1.3)}
+      90%{opacity:0.85}
+      100%{opacity:0;transform:translateY(-100vh) scale(0.3)}
+    }
+
+    /* Ambient hearts in background */
+    .ambient-hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:1;
+    }
+    .ambient-heart{
+      position:absolute;
+      font-size:50px;
+      opacity:0.3;
+      animation:ambientFloat ease-in-out infinite;
+      text-shadow:0 0 25px rgba(255,107,129,0.6);
+      filter:blur(0.5px);
+    }
+    @keyframes ambientFloat{
+      0%,100%{transform:translateY(0) rotate(-5deg);opacity:0.25}
+      50%{transform:translateY(-35px) rotate(5deg);opacity:0.4}
+    }
+
+    /* Romantic glow orbs */
+    .glow-orbs{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:1;
+    }
+    .orb{
+      position:absolute;
+      width:250px;
+      height:250px;
+      border-radius:50%;
+      background:radial-gradient(circle,rgba(255,107,129,0.35) 0%,rgba(255,182,193,0.2) 40%,transparent 70%);
+      animation:orbFloat ease-in-out infinite;
+      filter:blur(35px);
+    }
+    @keyframes orbFloat{
+      0%,100%{transform:translate(0,0) scale(1);opacity:0.5}
+      50%{transform:translate(70px,-70px) scale(1.3);opacity:0.7}
+    }
+
+    @media (max-width:600px){
+      .card{padding:24px;}
+      .heart{width:48px;height:48px}
+      .overlay-photo{
+        max-height:500px;
+      }
+    }
+    audio{display:none;}
+  </style>
+</head>
+<body>
+  <!-- Romantic glow orbs -->
+  <div class="glow-orbs">
+    <div class="orb" style="left:5%;top:15%;animation-duration:9s;animation-delay:0s"></div>
+    <div class="orb" style="left:75%;top:50%;animation-duration:11s;animation-delay:2s"></div>
+    <div class="orb" style="left:40%;top:75%;animation-duration:10s;animation-delay:4s"></div>
+    <div class="orb" style="left:85%;top:20%;animation-duration:12s;animation-delay:1s"></div>
+  </div>
+
+  <!-- Ambient background hearts and symbols -->
+  <div class="ambient-hearts">
+    <div class="ambient-heart" style="left:10%;top:15%;animation-duration:7s;animation-delay:0s">💕</div>
+    <div class="ambient-heart" style="left:85%;top:10%;animation-duration:8s;animation-delay:1.5s">😍</div>
+    <div class="ambient-heart" style="left:18%;top:70%;animation-duration:9s;animation-delay:2.5s">💖</div>
+    <div class="ambient-heart" style="left:90%;top:80%;animation-duration:10s;animation-delay:3.5s">🥰</div>
+    <div class="ambient-heart" style="left:45%;top:5%;animation-duration:8.5s;animation-delay:2s">💉</div>
+    <div class="ambient-heart" style="left:70%;top:88%;animation-duration:9.5s;animation-delay:4s">😘</div>
+    <div class="ambient-heart" style="left:5%;top:50%;animation-duration:8s;animation-delay:1s">💗</div>
+    <div class="ambient-heart" style="left:92%;top:45%;animation-duration:9s;animation-delay:3s">💝</div>
+  </div>
+
+  <!-- Sparkles -->
+  <div class="sparkles" id="sparkles"></div>
+
+  <img src="WhatsApp%20Image%202025-10-23%20at%2021.45.25.jpeg" alt="Our photo" class="overlay-photo" id="overlay-photo"/>
+
+  <div class="card" id="card">
+    <div class="card-content" id="cardContent">
+      <div class="heart" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21s-7.5-4.873-9.75-8.25C-0.75 7.875 5.25 3 9 6.75 11.25 8.874 12 10.5 12 10.5s.75-1.626 3-3.75C18.75 3 24.75 7.875 21.75 12.75 19.5 16.127 12 21 12 21z" fill="var(--accent)" opacity=".95"/>
+        </svg>
+      </div>
+
+      <h1>To my beby ❤️</h1>
+
+      <p>Hey beby,</p>
+      <p>I just wanted to remind you how much I love you and how much I miss you. You're the best thing that's ever happened to me — truly.</p>
+      <p>Even with the silence and distance, thinking about you — your smile, your laugh, and how adorable you are — makes everything feel right again.</p>
+      <p>Every time I remember how you call me <em>"beby"</em>, my heart melts all over again. You're my peace, my joy, my favorite person.</p>
+      <p><strong>I love you, beby — always. ❤️</strong></p>
+
+      <div class="cta">
+        <button class="btn" id="reveal">Show a little surprise</button>
+        <button class="btn secondary" id="copy">Copy link to clipboard</button>
+      </div>
+
+      <div id="surprise" class="hidden">
+        <p style="font-weight:700;margin-top:18px;font-size:18px;">Whenever you see this, just remember — my heart still smiles for you every single day.</p>
+        <p class="small">— With all my love ❤️</p>
+      </div>
+
+      <footer>Made with love. If this reached you on a friend's phone, it's because I couldn't wait any longer to tell you how much I miss you.</footer>
+    </div>
+
+    <div class="hearts" id="hearts"></div>
+  </div>
+
+  <audio id="bgMusic" src="piano.mp3"></audio>
+
+  <script>
+    const revealBtn = document.getElementById('reveal');
+    const surprise = document.getElementById('surprise');
+    const hearts = document.getElementById('hearts');
+    const copyBtn = document.getElementById('copy');
+    const overlayPhoto = document.getElementById('overlay-photo');
+    const card = document.getElementById('card');
+    const cardContent = document.getElementById('cardContent');
+    const music = document.getElementById('bgMusic');
+    const sparklesContainer = document.getElementById('sparkles');
+
+    // Create continuous sparkles
+    function createSparkle(){
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.left = Math.random() * 100 + '%';
+      sparkle.style.animationDuration = (4 + Math.random() * 4) + 's';
+      sparkle.style.animationDelay = Math.random() * 2 + 's';
+      sparklesContainer.appendChild(sparkle);
+      setTimeout(()=> sparkle.remove(), 10000);
+    }
+
+    // Generate sparkles continuously (more subtle)
+    setInterval(createSparkle, 700);
+    for(let i=0; i<12; i++){
+      setTimeout(createSparkle, i * 200);
+    }
+
+    function makeHeart(x, delay, size, symbol){
+      const i = document.createElement('i');
+      i.textContent = symbol;
+      i.style.left = x + '%';
+      i.style.bottom = '-10vh';
+      i.style.fontSize = size + 'px';
+      i.style.animationDuration = (3 + Math.random()*2) + 's';
+      i.style.animationDelay = delay + 's';
+      hearts.appendChild(i);
+      setTimeout(()=> i.remove(), 6000);
+    }
+
+    function fadeInMusic(){
+      music.volume = 0;
+      music.play();
+      const fade = setInterval(()=>{
+        if(music.volume < 1){
+          music.volume = Math.min(music.volume + 0.05, 1);
+        } else clearInterval(fade);
+      },200);
+    }
+
+    function fadeOutMusic(){
+      const fade = setInterval(()=>{
+        if(music.volume > 0.05){
+          music.volume = Math.max(music.volume - 0.05, 0);
+        } else {
+          music.pause();
+          clearInterval(fade);
+        }
+      },200);
+    }
+
+    revealBtn.addEventListener('click', ()=>{
+      // Show surprise text first
+      surprise.classList.remove('hidden');
+      revealBtn.disabled = true;
+      revealBtn.textContent = 'Opened ❤️';
+      
+      // Create floating hearts
+      for(let i=0;i<25;i++){
+        const symbols = ['❤️','💖','💞','💘','💕'];
+        makeHeart(Math.random()*90 + 5, Math.random()*1.5, 20 + Math.random()*30, symbols[Math.floor(Math.random()*symbols.length)]);
+      }
+
+      // Give time to read surprise message (7 seconds)
+      setTimeout(()=>fadeInMusic(),500);
+
+      // Fade out card content after reading time
+      setTimeout(()=>{
+        cardContent.classList.add('fade');
+      },7500);
+
+      // Show photo after content fades
+      setTimeout(()=>{
+        overlayPhoto.classList.add('show');
+      },9000);
+
+      // Fade out photo after ~11s
+      setTimeout(()=>{
+        overlayPhoto.classList.remove('show');
+      },20000);
+
+      // Fade in card content as photo fades
+      setTimeout(()=>{
+        cardContent.classList.remove('fade');
+      },20000);
+
+      // Fade out music 1.5s after photo
+      setTimeout(()=>fadeOutMusic(),21500);
+
+      // Reset everything
+      setTimeout(()=>{
+        surprise.classList.add('hidden');
+        revealBtn.textContent = 'Show a little surprise';
+        revealBtn.disabled = false;
+      },22700);
+    });
+
+    copyBtn.addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(location.href);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(()=> copyBtn.textContent = 'Copy link to clipboard',2000);
+      }catch(e){
+        copyBtn.textContent = 'Hold and copy the URL';
+        setTimeout(()=> copyBtn.textContent = 'Copy link to clipboard',2000);
+      }
+    });
+  </script>
+</body>
+</html>
